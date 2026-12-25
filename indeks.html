@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perkalian Matriks: Iteratif vs Strassen (Studi Kasus FIFA)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Perkalian Matriks: Iteratif vs Strassen</h1>
+    <p>
+      Menghitung kontribusi pemain terhadap performa tim dengan <strong>C = A × B</strong>,
+      dengan A = pemain × atribut dan B = atribut × peran (data FIFA).
+      Bandingkan running time kedua algoritma.
+    </p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Pengaturan</h2>
+
+      <fieldset>
+        <legend>Algoritma</legend>
+        <label><input type="radio" name="mode" value="both" checked /> Keduanya</label>
+        <label><input type="radio" name="mode" value="iter" /> Iteratif O(n³)</label>
+        <label><input type="radio" name="mode" value="strassen" /> Rekursif (Strassen)</label>
+      </fieldset>
+
+      <label class="field">
+        Ukuran input n (pisahkan dengan koma, maks 512)
+        <input type="text" id="sizes" value="8,16,32,64,128" />
+        <small>Gunakan pangkat 2 (ideal Strassen) atau 2ᵏ+1 (worst-case padding).</small>
+        <div class="preset-row">
+          <span>Preset:</span>
+          <button type="button" class="chip" data-preset="4,8,16,32,64">Uji Cepat</button>
+          <button type="button" class="chip" data-preset="8,16,32,64,128,256">Pangkat 2</button>
+          <button type="button" class="chip" data-preset="9,17,33,65,129">Padding (2ᵏ+1)</button>
+          <button type="button" class="chip" data-preset="16,17,32,33,64,65,128">Campuran</button>
+        </div>
+      </label>
+
+      <label class="field">
+        Cutoff Strassen (rekursi berhenti jika ukuran sub-matriks ≤ cutoff)
+        <input type="number" id="cutoff" min="1" max="512" value="32" />
+        <small>Disarankan 32 atau 64 agar browser tidak macet pada n besar. Nilai 1 = Strassen murni.</small>
+      </label>
+
+      <div id="warnBox" class="warn-box hidden" role="alert"></div>
+
+      <label class="field">
+        File CSV dataset FIFA (opsional, kolom angka dipakai sebagai atribut)
+        <input type="file" id="csv" accept=".csv,text/csv" />
+        <small id="csvInfo">Tanpa CSV: data rating dibuat acak dalam rentang 40–99.</small>
+      </label>
+
+      <div class="toggle-group">
+        <label class="check">
+          <input type="checkbox" id="logScale" /> Skala logaritmik pada grafik (sumbu Y)
+        </label>
+        <label class="check">
+          <input type="checkbox" id="logXScale" /> Skala log-log (sumbu X &amp; Y, untuk cek kemiringan m)
+        </label>
+        <label class="check">
+          <input type="checkbox" id="monoToggle" /> Mode hitam-putih (siap cetak)
+        </label>
+      </div>
+
+      <div class="action-row">
+        <button id="run" type="button">Jalankan benchmark</button>
+        <button id="exportCsv" type="button" class="btn-sec" disabled>Ekspor CSV</button>
+        <button id="exportPng" type="button" class="btn-sec" disabled>Simpan Grafik PNG</button>
+      </div>
+
+      <p id="status"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Tabel running time</h2>
+      <div class="scroll">
+        <table id="result">
+          <thead>
+            <tr>
+              <th>n</th>
+              <th>Iteratif (ms)</th>
+              <th>Strassen (ms)</th>
+              <th>Rasio Iteratif/Strassen</th>
+              <th>Hasil sama?</th>
+              <th>Lebih cepat</th>
+              <th>Padding (m = 2ᵏ)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="7" class="empty">Belum ada data. Atur ukuran input lalu jalankan benchmark.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Grafik running time</h2>
+      <div class="chartbox">
+        <canvas id="chart"></canvas>
+      </div>
+      <div id="slopeGrid" class="kpi-grid"></div>
+      <div id="analysisBox" class="analysis-box hidden"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Pratinjau Kontribusi Pemain (C = A × B)</h2>
+      <p id="fifaNote" class="note-text">
+        Jalankan benchmark terlebih dahulu untuk melihat 10 pemain dengan total kontribusi tertinggi (Σ C<sub>ij</sub>).
+      </p>
+      <div class="scroll">
+        <table id="fifaTable">
+          <thead>
+            <tr>
+              <th>Peringkat</th>
+              <th>Pemain</th>
+              <th>Klub / Posisi</th>
+              <th>Total Kontribusi</th>
+              <th>Rata-rata per Peran</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="5" class="empty">Menunggu hasil perhitungan.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Tugas Besar Analisis Kompleksitas Algoritma • Semester Ganjil 2026/2027 • S1 Informatika, Telkom University
+  </footer>
+
+  <!-- Chart.js opsional: jika offline/tanpa CDN, app.js otomatis menggambar grafik lewat Canvas bawaan -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="matrix.js"></script>
+  <script src="benchmark.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
